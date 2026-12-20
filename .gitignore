@@ -3,3 +3,4 @@ data/
 __pycache__/
 paper/*.pdf
 paper/*.jpg
+.claude/
