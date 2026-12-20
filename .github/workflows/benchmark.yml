@@ -1,0 +1,61 @@
+name: Benchmark
+
+# Run by hand from the Actions tab ("Run workflow").
+on:
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Record the machine and libraries
+        run: |
+          mkdir -p runner_info
+          lscpu > runner_info/lscpu.txt
+          nproc > runner_info/nproc.txt
+          free -h > runner_info/memory.txt
+          gcc --version > runner_info/gcc.txt
+          python -c "import numpy; numpy.show_config()" > runner_info/numpy_config.txt 2>&1
+          pip freeze > runner_info/pip_freeze.txt
+          grep -m1 "model name" /proc/cpuinfo
+
+      - name: Build and test the k-d tree
+        run: |
+          make
+          make test
+
+      - name: Download the datasets
+        run: make data
+
+      # Two full runs on the same machine, so we can check the timings agree.
+      - name: Benchmark, run 1
+        run: |
+          make bench
+          mkdir -p out/run1 && cp results/*.csv results/environment.json out/run1/
+
+      - name: Benchmark, run 2
+        run: |
+          make bench
+          mkdir -p out/run2 && cp results/*.csv results/environment.json out/run2/
+
+      - name: Save results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-runner-results
+          path: |
+            out/
+            runner_info/
