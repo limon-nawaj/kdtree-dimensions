@@ -1,0 +1,5 @@
+data/
+*.so
+__pycache__/
+paper/*.pdf
+paper/*.jpg

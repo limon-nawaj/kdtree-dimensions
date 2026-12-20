@@ -1,0 +1,7 @@
+{
+  "python": "3.13.7",
+  "numpy": "2.5.5",
+  "sklearn": "1.10.0",
+  "cpu": "arm",
+  "threads": 1
+}
