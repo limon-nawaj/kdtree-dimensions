@@ -5,7 +5,7 @@ Experiments: leaf, dims, nscale, rule, real
 All runs single-threaded (BLAS pinned to one thread). Results go to ../results/*.csv
 """
 import os
-os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1")
 import sys, time, gzip, csv, json, platform
 import numpy as np
 from sklearn.neighbors import KDTree as SKKD, BallTree as SKBall
